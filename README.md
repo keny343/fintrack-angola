@@ -11,7 +11,8 @@ API health: [`/health`](https://fintrack-angola-api.onrender.com/health)
 
 **Try it without signing up** — `adnircio@fintrack.ao` / `senha-forte-2026`. The account carries three
 months of history, a broken food budget, an emergency fund behind pace, and two fixed bills, so every
-screen has something in it. It is a shared demo, so expect other people's edits.
+screen has something in it. It is a shared demo, so expect other people's edits;
+`npm run db:seed-demo` puts it back (see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md#demo-account)).
 
 > Running on free plans: the API sleeps after 15 minutes idle, so the first request after a pause
 > takes about a minute. Reload once and it answers.
@@ -129,7 +130,7 @@ See [`docs/DESIGN.md`](./docs/DESIGN.md).
 - [x] Recurring transactions
 - [x] CSV import/export
 - [x] Deterministic monthly insights
-- [x] Live deploy — Vercel (frontend) + Render (API and PostgreSQL)
+- [x] Live deploy — Vercel (frontend) + Render (API) + Neon (PostgreSQL)
 - [x] Optional LLM narration on top of the insight facts, with the figures verified
 
 ## Author

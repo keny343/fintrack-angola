@@ -1,9 +1,5 @@
-databases:
-  - name: fintrack-db
-    databaseName: fintrack
-    user: fintrack
-    plan: free
-    region: frankfurt
+# The database is not declared here: a free Render PostgreSQL expires after 30 days and is
+# deleted with its data. Production uses Neon (free, no expiry); set DATABASE_URL by hand.
 
 services:
   - type: web
@@ -22,10 +18,9 @@ services:
         value: "22"
       - key: NODE_ENV
         value: production
+      # Neon pooled connection string, ending in ?sslmode=require.
       - key: DATABASE_URL
-        fromDatabase:
-          name: fintrack-db
-          property: connectionString
+        sync: false
       # Rotating this logs everyone out, which is the intended behaviour.
       - key: JWT_SECRET
         generateValue: true

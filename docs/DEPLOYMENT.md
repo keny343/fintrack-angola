@@ -34,7 +34,7 @@ it with the full path.
 |-------|-------|--------|
 | Frontend | Vercel, root directory `frontend` | [`frontend/vercel.json`](../frontend/vercel.json) |
 | API | Render web service, root directory `backend` | [`render.yaml`](../render.yaml) |
-| Database | Render PostgreSQL, same region as the API | `render.yaml` |
+| Database | Neon PostgreSQL (free, no expiry), region AWS Frankfurt | `DATABASE_URL` on Render |
 
 ### Why the frontend proxies the API
 
@@ -50,11 +50,15 @@ point somewhere else. If you do point the browser straight at the API domain, yo
 
 ### Deploying the API (Render)
 
-`render.yaml` is a Blueprint: it declares the free PostgreSQL instance and the web service, wires
-`DATABASE_URL` from the database, and generates `JWT_SECRET` on Render so the secret never lives in
-the repo. Open
+`render.yaml` is a Blueprint for the web service; it generates `JWT_SECRET` on Render so the secret
+never lives in the repo. Open
 [dashboard.render.com/blueprint/new](https://dashboard.render.com/blueprint/new?repo=https://github.com/keny343/fintrack-angola),
-apply it, then set `FRONTEND_URL` to the Vercel origin.
+apply it, then set `DATABASE_URL` and `FRONTEND_URL`.
+
+The database lives on [Neon](https://neon.tech): create a project in AWS Europe (Frankfurt), next to
+the API, and copy the **pooled** connection string (it ends in `?sslmode=require`) into
+`DATABASE_URL`. The first version used a free Render PostgreSQL, which expires 30 days after creation
+and is deleted with its data; that is why the Blueprint no longer declares one.
 
 The schema is applied by the service itself on boot (`SCHEMA_SQL` plus the system categories), both
 idempotent, so there is no migration step in the deploy pipeline.
@@ -70,8 +74,16 @@ in `frontend/vercel.json`.
 
 - The free web service sleeps after 15 minutes without traffic; the next request pays roughly a
   minute of cold start, and the Vercel proxy may time it out. Reload once and it answers.
-- A free Render PostgreSQL instance expires 30 days after creation and the data goes with it.
+- Neon's free plan suspends the database when idle; the first query after a pause wakes it in about
+  a second.
 - The filesystem is ephemeral. Nothing in the app writes to disk, so this costs nothing here.
+
+## Demo account
+
+`npm run db:seed-demo` (in `backend/`, with `DATABASE_URL` and `DEMO_PASSWORD` set) creates the
+public demo account `adnircio@fintrack.ao`, or resets it if it already exists: three months of
+history ending today, a broken food budget, an emergency fund behind pace, and salary, rent and
+tuition as recurring rules. It deletes and rewrites only that account.
 
 ## Health checks
 
