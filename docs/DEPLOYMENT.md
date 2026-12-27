@@ -61,7 +61,26 @@ the API, and copy the **pooled** connection string (it ends in `?sslmode=require
 and is deleted with its data; that is why the Blueprint no longer declares one.
 
 The schema is applied by the service itself on boot (`SCHEMA_SQL` plus the system categories), both
-idempotent, so there is no migration step in the deploy pipeline.
+idempotent, so there is no migration step in the deploy pipeline. New tables for the assistant and
+notifications are in that same script; a restart applies them without dropping existing data.
+
+### Assistant on the API (Render dashboard)
+
+Set these on the web service. Do not put the key in Git or in the frontend project.
+
+| Variable | Value |
+|----------|--------|
+| `AI_API_KEY` | NVIDIA API key |
+| `AI_BASE_URL` | `https://integrate.api.nvidia.com/v1` |
+| `AI_MODEL` | `openai/gpt-oss-20b` |
+| `AI_TIMEOUT_MS` | `60000` |
+| `AI_MAX_TOKENS` | `1024` |
+| `AI_DAILY_LIMIT` | `40` |
+
+Leave `AI_API_KEY` unset and the dashboard, insights and deterministic narration keep working.
+Chat answers 503 until the key is present. The Vercel rewrite already proxies `POST /api/ai/chat`;
+no frontend variable is required. If that proxy buffers the body, the reply still arrives whole
+after the figure check — the browser never calls NVIDIA itself.
 
 ### Deploying the frontend (Vercel)
 

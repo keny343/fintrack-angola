@@ -1,0 +1,43 @@
+warning: in the working copy of '.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/app.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/db/migrate.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/db/pool.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/db/schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/db/seed.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/middleware/auth.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/routes/api.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/routes/auth.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/server.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tsconfig.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/vitest.config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/API.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/ARCHITECTURE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/DEPLOYMENT.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/SECURITY.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/index.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/AppPages.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/AuthPages.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/services/api.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/utils/money.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/utils/money.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/vite.config.ts', LF will be replaced by CRLF the next time Git touches it
+ .env.example                      |  18 [32m+[m[31m--[m
+ backend/src/db/schema.ts          |  41 [32m++++++[m
+ backend/src/domain/insights.ts    |   6 [32m+[m[31m-[m
+ backend/src/routes/api.ts         |   5 [32m+[m
+ backend/src/services/insights.ts  |   4 [32m+[m[31m-[m
+ backend/src/services/narration.ts |  64 [32m+++[m[31m-------[m
+ docs/AI.md                        |  46 [32m+++++[m[31m--[m
+ docs/API.md                       |  23 [32m++++[m
+ docs/ARCHITECTURE.md              |   5 [32m+[m
+ docs/DEPLOYMENT.md                |  21 [32m+++[m[31m-[m
+ docs/SECURITY.md                  |   7 [32m+[m[31m-[m
+ frontend/src/App.tsx              |   4 [32m+[m
+ frontend/src/index.css            | 257 [32m++++++++++++++++++++++++++++++++++++++[m
+ frontend/src/pages/AppPages.tsx   |   8 [32m+[m[31m-[m
+ frontend/src/services/api.ts      |  89 [32m+++++++++++++[m
+ frontend/vite.config.ts           |   2 [32m+[m[31m-[m
+ 16 files changed, 526 insertions(+), 74 deletions(-)

@@ -1,3 +1,5 @@
+import { parseSseBuffer } from '../utils/sse';
+
 // In production the API lives behind /api on this same origin (Vercel rewrites
 // it to the Render service), which keeps the session cookie first-party.
 const API_URL =
@@ -118,6 +120,21 @@ export const api = {
     request<{ rows: Array<{ name: string; type: string; total_cents: number }> }>(
       `/api/reports/by-category?from=${from}&to=${to}`
     ),
+  conversations: () =>
+    request<{ conversations: ChatConversation[] }>('/api/ai/conversations'),
+  conversationMessages: (id: number) =>
+    request<{ messages: ChatMessage[] }>(`/api/ai/conversations/${id}/messages`),
+  notifications: () =>
+    request<{ notifications: AppNotification[]; unread_count: number }>('/api/notifications'),
+  markNotificationRead: (id: number) =>
+    request<{ ok: boolean }>(`/api/notifications/${id}/read`, { method: 'POST' }),
+  markAllNotificationsRead: () =>
+    request<{ ok: boolean; updated: number }>('/api/notifications/read-all', { method: 'POST' }),
+  streamChat: (
+    body: { message: string; conversation_id?: number },
+    onEvent: (event: ChatStreamEvent) => void,
+    signal?: AbortSignal
+  ) => streamChat(body, onEvent, signal),
 };
 
 export type InsightSeverity = 'risk' | 'warn' | 'info' | 'good';
@@ -153,6 +170,78 @@ export type Narration = {
   source: 'model' | 'deterministic';
   provider: string | null;
 };
+
+export type ChatConversation = {
+  id: number;
+  title: string;
+  created_at: string;
+  last_message_at: string | null;
+};
+
+export type ChatMessage = {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+};
+
+export type ChatStreamEvent =
+  | { event: 'meta'; conversation_id: number }
+  | { event: 'status'; text: string }
+  | { event: 'delta'; text: string }
+  | { event: 'replace'; text: string }
+  | { event: 'done'; conversation_id: number; source: string }
+  | { event: 'error'; error: string };
+
+export type AppNotification = {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  severity: InsightSeverity;
+  read_at: string | null;
+  reference_type: string | null;
+  reference_id: string | null;
+  created_at: string;
+  href: string;
+};
+
+const ASSISTANT_UNAVAILABLE =
+  'Não foi possível obter uma resposta da assistente neste momento. Tenta novamente dentro de alguns instantes.';
+
+async function streamChat(
+  body: { message: string; conversation_id?: number },
+  onEvent: (event: ChatStreamEvent) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  const res = await fetch(`${API_URL}/api/ai/chat`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error || ASSISTANT_UNAVAILABLE);
+  }
+  if (!res.body) throw new Error(ASSISTANT_UNAVAILABLE);
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parsed = parseSseBuffer(buffer);
+    buffer = parsed.rest;
+    for (const frame of parsed.events) {
+      const data = JSON.parse(frame.data) as Record<string, unknown>;
+      onEvent({ event: frame.event, ...data } as ChatStreamEvent);
+    }
+  }
+}
 
 export type ImportIssue = { line: number; message: string };
 

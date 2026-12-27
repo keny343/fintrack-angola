@@ -2,6 +2,7 @@ import {
   ArrowsClockwise,
   ArrowsDownUp,
   ChartBar,
+  ChatCircle,
   Check,
   CheckCircle,
   DownloadSimple,
@@ -36,6 +37,7 @@ import {
 } from 'recharts';
 import { useAuth } from '../auth/AuthContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { NotificationBell } from '../components/NotificationBell';
 import {
   api,
   type BudgetsResponse,
@@ -65,6 +67,7 @@ const NAV_ITEMS: Array<{ to: string; label: string; icon: Icon; end?: boolean }>
   { to: '/app/recurring', label: 'Recorrências', icon: ArrowsClockwise },
   { to: '/app/goals', label: 'Objetivos', icon: Flag },
   { to: '/app/reports', label: 'Relatórios', icon: ChartBar },
+  { to: '/app/assistant', label: 'Assistente', icon: ChatCircle },
 ];
 
 const CSV_TEMPLATE = [
@@ -253,7 +256,10 @@ function AppShell() {
             </span>
             FinTrack
           </Link>
-          <ThemeToggle />
+          <div className="sidebar-tools">
+            <NotificationBell />
+            <ThemeToggle />
+          </div>
         </div>
         <nav className="side-nav">
           <p className="nav-label">Gestão</p>

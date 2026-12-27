@@ -24,6 +24,9 @@ const RecurringPage = lazy(() =>
   import('./pages/AppPages').then((m) => ({ default: m.RecurringPage }))
 );
 const GoalsPage = lazy(() => import('./pages/AppPages').then((m) => ({ default: m.GoalsPage })));
+const AssistantPage = lazy(() =>
+  import('./pages/AssistantPage').then((m) => ({ default: m.AssistantPage }))
+);
 const ReportsPage = lazy(() =>
   import('./pages/AppPages').then((m) => ({ default: m.ReportsPage }))
 );
@@ -44,6 +47,7 @@ export default function App() {
               <Route path="recurring" element={<RecurringPage />} />
               <Route path="goals" element={<GoalsPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="assistant" element={<AssistantPage />} />
             </Route>
           </Routes>
         </Suspense>

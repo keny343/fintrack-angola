@@ -25,6 +25,11 @@ All amounts are **`amount_cents` integers** (1 Kz = 100 centavos). Formatting ha
 ## Domain modules
 
 - `backend/src/domain/money.ts` — pure helpers (tested)
+- `backend/src/domain/insights.ts` — monthly sentences and the figures behind them
+- `backend/src/domain/narration.ts` — prompt and the number check
+- `backend/src/domain/chat.ts` — assistant prompt, history window, injection refusal
+- `backend/src/domain/notifications.ts` — deterministic notice drafts
+- `backend/src/services/ai/` — OpenAI-compatible provider, context, chat turns
 - `backend/src/routes/*` — HTTP + authorization
 - `backend/src/db/*` — pool, schema, seed
 

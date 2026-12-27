@@ -25,7 +25,7 @@ export async function monthInsights(
   userId: number,
   yearMonth: string,
   todayIso: string = new Date().toISOString().slice(0, 10)
-): Promise<{ metrics: InsightMetrics; insights: Insight[] }> {
+): Promise<{ metrics: InsightMetrics; insights: Insight[]; facts: InsightInput }> {
   const previous = previousMonth(yearMonth);
 
   const [totals, categories, budgets, rules, goals] = await Promise.all([
@@ -159,5 +159,5 @@ export async function monthInsights(
     }),
   };
 
-  return { metrics: computeMetrics(input), insights: buildInsights(input) };
+  return { metrics: computeMetrics(input), insights: buildInsights(input), facts: input };
 }

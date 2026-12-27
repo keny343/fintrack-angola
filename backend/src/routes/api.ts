@@ -7,6 +7,8 @@ import { formatCentsForCsv, toCsv } from '../domain/csv.js';
 import { commitImport, MAX_IMPORT_ROWS, prepareImport } from '../services/csvImport.js';
 import { monthInsights } from '../services/insights.js';
 import { narrateMonth } from '../services/narration.js';
+import aiRoutes from './ai.js';
+import notificationRoutes from './notifications.js';
 import { goalProgress, monthlyPaceCents } from '../domain/goals.js';
 import { nextOccurrence } from '../domain/recurring.js';
 import { runRecurring } from '../services/recurring.js';
@@ -601,6 +603,9 @@ router.delete('/goals/:id', async (req, res) => {
   await audit(req.user!.id, 'GOAL_DELETED', { id });
   res.json({ ok: true });
 });
+
+router.use(aiRoutes);
+router.use(notificationRoutes);
 
 router.get('/reports/by-category', async (req, res) => {
   const from = typeof req.query.from === 'string' ? req.query.from : null;

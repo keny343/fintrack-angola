@@ -72,19 +72,45 @@ test asserts the prompt carries no `@` and no account name.
 
 ## Configuration
 
-Any OpenAI-compatible chat endpoint works, which covers most vendors and local
-runtimes. Without `AI_API_KEY` the feature stays dormant and the API still
-answers.
+Any OpenAI-compatible chat endpoint works. Without `AI_API_KEY` the monthly
+summary stays deterministic and chat answers that the assistant is unavailable.
+The values below are the ones to set for NVIDIA. Narration still caps itself
+at 8 seconds and 250 tokens.
 
 ```bash
-AI_API_KEY=sk-...                      # absent: deterministic summary only
-AI_BASE_URL=https://api.openai.com/v1  # any OpenAI-compatible endpoint
-AI_MODEL=gpt-4o-mini
-AI_MAX_TOKENS=250
-AI_TIMEOUT_MS=8000
+AI_API_KEY=
+AI_BASE_URL=https://integrate.api.nvidia.com/v1
+AI_MODEL=openai/gpt-oss-20b
+AI_TIMEOUT_MS=60000
+AI_MAX_TOKENS=1024
 AI_DAILY_LIMIT=40
 ```
 
 The provider is an interface with a single `complete` method
-(`services/narration.ts`), so the vendor is configuration rather than code, and
-the tests hand over a stub instead of reaching the network.
+(`services/narration.ts`), backed by `services/ai/provider.ts`. The vendor is
+configuration rather than code, and the tests hand over a stub instead of
+reaching the network.
+
+Narration never waits longer than 8 seconds and never asks for more than 250
+tokens, even when `AI_TIMEOUT_MS` and `AI_MAX_TOKENS` are raised for the
+assistant. A slow chat vendor must not stall the dashboard.
+
+## Assistant
+
+`POST /api/ai/chat` answers questions about the signed-in user's own month.
+The browser never sees `AI_API_KEY`. The route loads a compact context from
+the same SQL the dashboard uses, streams the model over server-sent events,
+and keeps the answer only when every number in it already appeared in that
+context (`checkNarration`). A rejected or failed answer is replaced with a
+sentence that introduces no new figure.
+
+History lives in `chat_conversations` and `chat_messages`, scoped by
+`user_id`. Only the last few turns are sent back to the model. Requests that
+try to override the instructions, reveal the key or read someone else's data
+are refused before the model is called.
+
+The same `AI_DAILY_LIMIT` covers narration and chat. Chat also has a short
+burst limit (20 requests / 15 minutes per user). With no key, chat returns
+503 and the rest of the API keeps working. If the variables above are absent,
+the code falls back to `https://api.openai.com/v1` and `gpt-4o-mini`, so an
+existing deployment that only set `AI_API_KEY` keeps its current vendor.

@@ -16,6 +16,8 @@ import {
 } from '../domain/narration.js';
 import { monthInsights } from './insights.js';
 import type { Insight, InsightMetrics } from '../domain/insights.js';
+import { createAiProvider, narrationTimeoutMs } from './ai/provider.js';
+import { reserveAiCall, resetAiQuota } from './ai/quota.js';
 
 export type NarrationProvider = {
   name: string;
@@ -36,12 +38,9 @@ export type Narration = {
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
-/** A ceiling per user per day, so a held-down refresh key cannot run up a bill. */
-const DAILY_CALL_LIMIT = Number(process.env.AI_DAILY_LIMIT || 40);
 
 type CacheEntry = { narration: Narration; expiresAt: number };
 const cache = new Map<string, CacheEntry>();
-const callsToday = new Map<string, number>();
 
 /** The insights are part of the key: new numbers must produce a new summary. */
 function cacheKey(userId: number, yearMonth: string, insights: Insight[]): string {
@@ -58,50 +57,22 @@ function remember(key: string, narration: Narration): void {
   cache.set(key, { narration, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-function withinDailyLimit(userId: number): boolean {
-  const key = `${userId}:${new Date().toISOString().slice(0, 10)}`;
-  const used = callsToday.get(key) ?? 0;
-  if (used >= DAILY_CALL_LIMIT) return false;
-  callsToday.set(key, used + 1);
-  return true;
-}
-
 /** Speaks to any OpenAI-compatible chat endpoint, which covers most vendors. */
 export function openAiCompatibleProvider(): NarrationProvider | null {
-  const apiKey = process.env.AI_API_KEY?.trim();
-  if (!apiKey) return null;
-
-  const baseUrl = (process.env.AI_BASE_URL || 'https://api.openai.com/v1').trim().replace(/\/+$/, '');
-  const model = (process.env.AI_MODEL || 'gpt-4o-mini').trim();
-  const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 8000);
-
+  const provider = createAiProvider();
+  if (!provider) return null;
   return {
-    name: model,
+    name: provider.name,
     async complete({ system, user, maxTokens }) {
-      // A dashboard cannot wait on a slow vendor: give up and let the caller
-      // fall back to the summary it already has.
-      const abort = AbortSignal.timeout(timeoutMs);
-      const res = await fetch(`${baseUrl}/chat/completions`, {
-        method: 'POST',
-        signal: abort,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model,
-          temperature: 0.3,
-          max_tokens: maxTokens,
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: user },
-          ],
-        }),
+      return provider.complete({
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+        maxTokens,
+        temperature: 0.3,
+        timeoutMs: narrationTimeoutMs(),
       });
-      if (!res.ok) {
-        throw new Error(`Provider answered ${res.status}`);
-      }
-      const body = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-      const text = body.choices?.[0]?.message?.content?.trim();
-      if (!text) throw new Error('Provider answered without text');
-      return text;
     },
   };
 }
@@ -137,15 +108,18 @@ export async function narrateMonth(
   const cached = cache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.narration;
 
-  if (!withinDailyLimit(userId)) return fallback;
+  if (!reserveAiCall(userId)) return fallback;
 
   const request = buildNarrationRequest(yearMonth, metrics, insights);
+  const configuredTokens = Number(process.env.AI_MAX_TOKENS || 250);
+  const maxTokens =
+    Number.isFinite(configuredTokens) && configuredTokens > 0 ? Math.min(configuredTokens, 250) : 250;
   let text: string;
   try {
     text = await provider.complete({
       system: request.system,
       user: request.user,
-      maxTokens: Number(process.env.AI_MAX_TOKENS || 250),
+      maxTokens,
     });
   } catch {
     // A model that is down, slow or out of quota is not an error the user needs
@@ -179,5 +153,5 @@ export async function narrateMonth(
 /** Tests and long-lived processes need a way to forget. */
 export function resetNarrationCache(): void {
   cache.clear();
-  callsToday.clear();
+  resetAiQuota();
 }

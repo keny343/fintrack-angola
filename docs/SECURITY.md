@@ -11,9 +11,10 @@
 | SQL injection | Parameterized `pg` queries |
 | HTTP hardening | Helmet |
 | CORS | Allowlist `FRONTEND_URL` with credentials |
-| Abuse | Rate limit on login/register and general API |
-| Audit | `audit_events` for register/login/tx/budget |
-| Isolation tests | Integration suite asserts one user cannot read, delete, or post against another user's data |
+| Abuse | Rate limit on login/register, the general API, and the assistant (burst + daily model ceiling) |
+| Audit | `audit_events` for register/login/tx/budget, narration, chat and notifications |
+| Isolation tests | Integration suite asserts one user cannot read, delete, post, chat or read notifications against another user's data |
+| AI key | `AI_API_KEY` is read only on the API. It is not a `VITE_` variable and it is not returned by any route |
 
 ## Secrets
 

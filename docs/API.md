@@ -56,6 +56,29 @@ the figures nobody computed. Always `200`: the caller never has to handle a miss
 
 A model chooses the words and never the numbers. See [AI.md](AI.md).
 
+## Assistant (auth required)
+
+- `GET /api/ai/conversations`
+- `GET /api/ai/conversations/:id/messages`
+- `POST /api/ai/chat` `{ message, conversation_id?, year_month? }` → `text/event-stream`
+
+The body does not accept a user id. `year_month` defaults to the current UTC
+month. Events are `meta`, `status`, `delta` and `done` (`source` is `model`,
+`rejected`, `refused` or `unavailable`). Missing key, daily ceiling and the
+15-minute burst limit answer JSON (`503` or `429`) before the stream starts.
+The model is `AI_MODEL` on `AI_BASE_URL`; the key never leaves the API.
+
+## Notifications (auth required)
+
+- `GET /api/notifications?year_month=YYYY-MM` → `{ notifications, unread_count }`
+- `POST /api/notifications/:id/read`
+- `POST /api/notifications/read-all`
+
+Opening the list evaluates the caller's budgets, expense changes and goals for
+that month and inserts a row only when the deduplication key is new. An unread
+row is updated in place if the figure moves; a read row is left as the person
+saw it. Another user's id returns `404`.
+
 ## CSV import and export (auth required)
 
 - `GET /api/transactions/export?from&to&type&category_id` → `text/csv` attachment with the same

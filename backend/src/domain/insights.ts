@@ -45,9 +45,9 @@ export type InsightMetrics = {
 };
 
 /** A category has to move by at least this much before it is worth a sentence. */
-const MIN_JUMP_CENTS = 1_000_000; // 10.000,00 Kz
-const JUMP_RATIO = 1.4;
-const BUDGET_NEAR_LIMIT = 0.8;
+export const MIN_JUMP_CENTS = 1_000_000; // 10.000,00 Kz
+export const JUMP_RATIO = 1.4;
+export const BUDGET_NEAR_LIMIT = 0.8;
 const CONCENTRATION_SHARE = 40;
 const MAX_INSIGHTS = 6;
 
