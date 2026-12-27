@@ -64,3 +64,15 @@ describe('seedDemo', () => {
     expect(tx.rows[0].n).toBe(9); // salário, renda e propinas em 3 meses
   });
 });
+
+describe('ensureDemo', () => {
+  it('does nothing without a password, creates when missing or incomplete, keeps a complete one', async () => {
+    const { ensureDemo } = await import('./demo.js');
+    expect(await ensureDemo(undefined)).toBe('skipped');
+    await query('DELETE FROM users WHERE email = $1', [DEMO_EMAIL]);
+    expect(await ensureDemo('senha-de-teste-123')).toBe('created');
+    expect(await ensureDemo('senha-de-teste-123')).toBe('present');
+    await query('DELETE FROM goals WHERE user_id = (SELECT id FROM users WHERE email = $1)', [DEMO_EMAIL]);
+    expect(await ensureDemo('senha-de-teste-123')).toBe('created');
+  });
+});

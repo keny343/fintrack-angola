@@ -199,3 +199,20 @@ export async function seedDemo(password: string, todayIso = new Date().toISOStri
     goals: plan.goals.length,
   };
 }
+
+/**
+ * On boot (when DEMO_PASSWORD is set): creates the demo account if it is missing
+ * or incomplete. The goals are written last, so an account without them was cut
+ * off half-way and is rebuilt. An existing, complete demo is left alone, so other
+ * people's edits survive restarts.
+ */
+export async function ensureDemo(password: string | undefined): Promise<'skipped' | 'present' | 'created'> {
+  if (!password) return 'skipped';
+  const r = await query<{ goals: number }>(
+    `SELECT COUNT(g.id)::int AS goals FROM users u LEFT JOIN goals g ON g.user_id = u.id WHERE u.email = $1`,
+    [DEMO_EMAIL]
+  );
+  if (r.rows.length && r.rows[0].goals > 0) return 'present';
+  await seedDemo(password);
+  return 'created';
+}

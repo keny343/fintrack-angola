@@ -28,6 +28,10 @@ services:
         value: "true"
       - key: TRUST_PROXY
         value: "true"
+      # Optional: with it set, the API creates the public demo account on boot when
+      # it is missing or incomplete (see backend/src/db/demo.ts).
+      - key: DEMO_PASSWORD
+        sync: false
       # The frontend origin, filled in after the Vercel project exists.
       - key: FRONTEND_URL
         sync: false
